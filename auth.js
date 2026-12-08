@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
 
 var CFG = {
   apiKey: "AIzaSyA_SKVgguYusaQo1k4lL0O0ALj98kjYSl0",
@@ -37,7 +37,11 @@ try {
 
 if (auth) {
   setPersistence(auth, browserLocalPersistence).catch(function () { });
-  getRedirectResult(auth).catch(function () { });
+  getRedirectResult(auth).catch(function (e) {
+    var c = (e && e.code) || "";
+    if (c === "auth/unauthorized-domain") say("الدومين مش متسجل في Firebase.");
+    else if (c) say("حصلت مشكلة في تسجيل الدخول. جرّب تاني.");
+  });
   onAuthStateChanged(auth, function (u) {
     if (u) {
       mail.textContent = u.email || "";
@@ -53,20 +57,8 @@ if (auth) {
   btn.addEventListener("click", function () {
     if (busy) return;
     busy = true; btn.disabled = true; say("");
-    signInWithPopup(auth, new GoogleAuthProvider()).then(function () {
-      busy = false; btn.disabled = false;
-    }).catch(function (e) {
-      var c = (e && e.code) || "";
-      if (c === "auth/popup-blocked" || c === "auth/operation-not-supported-in-this-environment" || c === "auth/cancelled-popup-request") {
-        signInWithRedirect(auth, new GoogleAuthProvider()).catch(function () {
-          say("مش قادر أفتح تسجيل الدخول. جرّب تاني.");
-          busy = false; btn.disabled = false;
-        });
-        return;
-      }
-      if (c === "auth/popup-closed-by-user") say("قفلت نافذة تسجيل الدخول قبل ما تخلص.");
-      else if (c === "auth/unauthorized-domain") say("الدومين مش متسجل في Firebase.");
-      else say("حصلت مشكلة في تسجيل الدخول. جرّب تاني.");
+    signInWithRedirect(auth, new GoogleAuthProvider()).catch(function () {
+      say("مش قادر أفتح تسجيل الدخول. جرّب تاني.");
       busy = false; btn.disabled = false;
     });
   });
