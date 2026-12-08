@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
 
 var CFG = {
   apiKey: "AIzaSyA_SKVgguYusaQo1k4lL0O0ALj98kjYSl0",
@@ -36,7 +36,6 @@ try {
 }
 
 if (auth) {
-  setPersistence(auth, browserLocalPersistence).catch(function () { });
   getRedirectResult(auth).catch(function (e) {
     var c = (e && e.code) || "";
     if (c === "auth/unauthorized-domain") say("الدومين مش متسجل في Firebase.");
