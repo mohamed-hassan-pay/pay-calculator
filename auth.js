@@ -14,17 +14,11 @@ var msg = document.getElementById("gmsg");
 var acct = document.getElementById("acct");
 var mail = document.getElementById("acctmail");
 var out = document.getElementById("out");
-var booted = false, busy = false;
+var busy = false;
 
 function say(t) { if (msg) { msg.textContent = t; msg.hidden = !t; } }
 
-function boot() {
-  if (booted) return;
-  booted = true;
-  var s = document.createElement("script");
-  s.src = "app.js";
-  document.body.appendChild(s);
-}
+function openApp() { gate.hidden = true; }
 
 var app, auth;
 try {
@@ -32,33 +26,36 @@ try {
   auth = getAuth(app);
   window.__gateReady = true;
 } catch (e) {
-  say("مش قادر أحمّل تسجيل الدخول. اتأكد من النت وجرّب تاني.");
+  window.__authResolved = true;
+  var g = document.getElementById("gate");
+  if (g) g.hidden = true;
 }
 
 if (auth) {
   getRedirectResult(auth).catch(function (e) {
     var c = (e && e.code) || "";
-    if (c === "auth/unauthorized-domain") say("الدومين مش متسجل في Firebase.");
-    else if (c) say("حصلت مشكلة في تسجيل الدخول. جرّب تاني.");
+    if (c) openApp();
   });
   onAuthStateChanged(auth, function (u) {
+    window.__authResolved = true;
     if (u) {
       mail.textContent = u.email || "";
       acct.hidden = false;
-      gate.hidden = true;
-      boot();
+      openApp();
     } else {
       acct.hidden = true;
       gate.hidden = false;
     }
+  }, function () {
+    window.__authResolved = true;
+    openApp();
   });
 
   btn.addEventListener("click", function () {
     if (busy) return;
     busy = true; btn.disabled = true; say("");
     signInWithRedirect(auth, new GoogleAuthProvider()).catch(function () {
-      say("مش قادر أفتح تسجيل الدخول. جرّب تاني.");
-      busy = false; btn.disabled = false;
+      openApp();
     });
   });
 
