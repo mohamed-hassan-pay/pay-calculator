@@ -14,6 +14,7 @@
 </div>
 <div id="root"></div>
 <div id="acct" class="acct" hidden><span id="acctmail"></span><button id="out" type="button">خروج</button></div>
-<script>setTimeout(function(){if(!window.__gateReady){var m=document.getElementById("gmsg");if(m){m.textContent="مش قادر أحمّل تسجيل الدخول. اتأكد من النت وجرّب تاني.";m.hidden=false;}}},9000);</script>
+<script src="app.js"></script>
+<script>setTimeout(function(){if(!window.__authResolved){var g=document.getElementById("gate");if(g)g.hidden=true;}},8000);</script>
 <script type="module" src="auth.js"></script>
 </body></html>
